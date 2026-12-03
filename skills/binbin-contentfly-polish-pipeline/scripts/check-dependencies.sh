@@ -40,7 +40,7 @@ else
   task_missing_bundled_risk=1
 fi
 
-for task_skill_name in dbs-content dbs-hook dbs-script-flow dbs-xhs-title dbs-content-risk-check
+for task_skill_name in dbs-content dbs-title-cover-intro dbs-script-flow dbs-content-risk-check
 do
   if task_skill_path=$(find_skill_file "$task_skill_name"); then
     printf 'FOUND   %-20s %s\n' "$task_skill_name" "$task_skill_path"

@@ -1,7 +1,7 @@
 ---
 name: binbin-contentfly-polish-pipeline
 description: |
-  彬彬内容精修工作流。用于已经写好的口播逐字稿或内容成稿；先检查外部依赖，再依次调用 dbs-content、dbs-hook、dbs-script-flow、renwei-writing、dbs-xhs-title 和同仓库的 binbin-contentfly-risk-check，完成内容诊断、开头优化、逻辑延续、活人感语气校准、双标题生成及视频发布风险检查。默认不生成 HTML；只有用户明确要求时，才调用 binbin-contentfly-showcase。触发方式：/binbin-contentfly-polish-pipeline、/彬彬内容精修工作流、/内容精修工作流、/成稿优化、/一键精修、“帮我把这篇稿子完整优化”。
+  彬彬内容精修工作流。用于已经写好的口播逐字稿或内容成稿；先检查外部依赖，再完成内容诊断、开头优化、逻辑延续、活人感语气校准、双标题优化和发布风险检查。开头与标题使用 dbs-title-cover-intro。默认不生成 HTML；只有用户明确要求时，才调用 binbin-contentfly-showcase。触发方式：/binbin-contentfly-polish-pipeline、/彬彬内容精修工作流、/内容精修工作流、/成稿优化、/一键精修、“帮我把这篇稿子完整优化”。
 ---
 
 # 彬彬内容精修工作流
@@ -9,10 +9,9 @@ description: |
 把一篇已经写好的口播稿，从“能读”推进到“能拍、能发”。这是编排型工作流，按顺序调用并约束以下子 Skill：
 
 - `dbs-content`：内容方向、表达效率和产品承接诊断
-- `dbs-hook`：开头优化
+- `dbs-title-cover-intro`：分别处理开头优化和封面、发布标题优化
 - `dbs-script-flow`：逻辑延续、信息密度和口播流畅度检查
 - `renwei-writing`：活人感语气校准，保留作者的位置、代价和手迹
-- `dbs-xhs-title`：封面标题和发布标题
 - `binbin-contentfly-risk-check`：调用 `dbs-content-risk-check` 和内置彬彬视频违禁词规范，完成发布前风险检查与最小修改
 - `binbin-contentfly-showcase`：同仓库的双栏 HTML 展示页，仅在用户明确要求时调用
 
@@ -74,7 +73,7 @@ bash scripts/check-dependencies.sh
 - 视频发布风险检查、最小修改和复检结果
 - HTML 状态：未生成，或实际输出路径
 
-不要只在对话中展示方案。即使执行模式已经采用 Top 1，也要保留未采用方案。
+不要只在对话中展示方案。执行模式也保留实际生成过的未采用方案。
 
 ### 2. 始终读取最新原稿
 
@@ -94,10 +93,9 @@ bash scripts/check-dependencies.sh
 ### 3. 子 Skill 各守职责
 
 - `dbs-content` 只判断方向、表达效率和产品承接，不细修标题。
-- `dbs-hook` 只处理开头，不重写整篇。
+- `dbs-title-cover-intro` 走方向已定的快捷路径。开头阶段只处理开头和接回正文的位置，标题阶段只处理封面与发布标题。
 - `dbs-script-flow` 只检查微观衔接、信息密度和口播流畅度，不重做选题判断。
 - `renwei-writing` 只校准语气和 AI 痕迹，不虚构经历、细节或观点，不把全文改成统一文案腔。
-- `dbs-xhs-title` 只处理标题，必须分别输出封面标题和发布标题。
 - `binbin-contentfly-risk-check` 只处理能够对应到明确风险机制或内部发稿规范的问题，必须调用 `dbs-content-risk-check` 并读取内置 `references/video-risk-rules.md`，不得借机重写全文。
 - `binbin-contentfly-showcase` 只在用户明确要求时调用；右侧严格保留最终 Markdown 口播原文。
 
@@ -168,11 +166,11 @@ bash scripts/check-dependencies.sh
 
 执行模式只修改影响主线、表达效率和产品承接的问题，不做泛泛润色，并记录正文修改摘要。
 
-### Phase 2：开头优化（dbs-hook）
+### Phase 2：开头优化（dbs-title-cover-intro）
 
-完整读取并使用 `dbs-hook`，保存当前开头诊断、素材丰富度判断、所有候选开头、Top 3 推荐、最终采用的开头及理由。
+读取并使用 `dbs-title-cover-intro`。传入已确定的选题、拍摄状态、最新原稿、用户锁定的句子和实测证据，只请求开头。保存原开头、实际生成的候选、推荐开头和接回正文的位置。
 
-执行模式默认采用 Top 1，除非用户指定其他方案。替换开头时保留原有说话习惯和必要的节奏标记。
+执行模式采用能改善原稿且能被正文兑现的推荐开头。原句已经合适时保留。已拍且不补拍时，按子 Skill 规则从现有原话选用。
 
 ### Phase 3：逻辑延续检查（dbs-script-flow）
 
@@ -200,11 +198,11 @@ bash scripts/check-dependencies.sh
 - 逐处对照事后清单检查本轮改动。
 - 完成后记录改动、理由和可还原项。
 
-### Phase 5：标题优化（dbs-xhs-title）
+### Phase 5：标题优化（dbs-title-cover-intro）
 
-完整读取并使用 `dbs-xhs-title`，保存公式匹配过程、所有候选标题及公式编号、Top 3 推荐、最终封面图文字标题和最终发作品文字标题。
+重新读取精修后的稿件，带入确认的选题、开头、拍摄状态、目标平台与标题要求。用 `dbs-title-cover-intro` 的快捷路径，只请求封面文字和发布标题。记录已有标题、实际生成的候选、推荐理由和最终采用项。
 
-封面标题要短、狠、适合画面；发布标题可稍长，负责点击、搜索和语义承接。每个标题必须能追溯到公式编号。
+按子 Skill 的平台、长度、封面分行和正文兑现规则复核。
 
 执行模式将最终标题写入制作备注或 frontmatter 附近；已有标题方案时更新原位置，不重复堆叠。
 
@@ -257,7 +255,7 @@ bash scripts/check-dependencies.sh
 
 ---
 
-## 2. dbs-hook 开头方案
+## 2. dbs-title-cover-intro 开头方案
 
 ### 当前开头问题
 {诊断}
@@ -267,10 +265,8 @@ bash scripts/check-dependencies.sh
 2. ...
 3. ...
 
-### Top 3
-1. ...
-2. ...
-3. ...
+### 推荐开头与接回正文
+{推荐开头、下一句或回接位置}
 
 ### 最终采用
 {采用的开头及理由}
@@ -303,14 +299,14 @@ bash scripts/check-dependencies.sh
 
 ---
 
-## 5. dbs-xhs-title 标题方案
+## 5. dbs-title-cover-intro 标题方案
 
 ### 全部候选标题
-| 类型 | 标题 | 公式编号 | 用途 |
+| 类型 | 适用平台 | 标题 | 理由 |
 |---|---|---|---|
 
-### Top 3
-{推荐}
+### 推荐
+{推荐与正文兑现依据}
 
 ### 最终采用
 - 封面图文字标题：...
@@ -382,10 +378,9 @@ bash scripts/check-dependencies.sh
 本工作流使用的子 Skill 名称：
 
 - `dbs-content`
-- `dbs-hook`
+- `dbs-title-cover-intro`（开头和标题阶段按各自范围使用）
 - `dbs-script-flow`
 - `renwei-writing`
-- `dbs-xhs-title`
 - `dbs-content-risk-check`（由同仓库 `binbin-contentfly-risk-check` 调用）
 
 dbs 系列由 `https://github.com/dontbesilent2025/dbskill` 提供。若缺少，取得用户同意后执行：

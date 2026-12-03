@@ -32,11 +32,11 @@ find_publish_pipeline_skill() {
 
 printf '%s\n' 'Checking binbin-contentfly-publish-pipeline dependencies...'
 
-if publish_pipeline_title_path=$(find_publish_pipeline_skill dbs-xhs-title); then
-  printf 'FOUND   %-36s %s\n' 'dbs-xhs-title' "$publish_pipeline_title_path"
-  printf 'DBS_XHS_TITLE_PATH=%s\n' "$publish_pipeline_title_path"
+if publish_pipeline_title_path=$(find_publish_pipeline_skill dbs-title-cover-intro); then
+  printf 'FOUND   %-36s %s\n' 'dbs-title-cover-intro' "$publish_pipeline_title_path"
+  printf 'DBS_TITLE_COVER_INTRO_PATH=%s\n' "$publish_pipeline_title_path"
 else
-  printf '%s\n' 'MISSING dbs-xhs-title'
+  printf '%s\n' 'MISSING dbs-title-cover-intro'
   publish_pipeline_missing_title=1
 fi
 
